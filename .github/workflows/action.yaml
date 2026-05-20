@@ -1,8 +1,12 @@
 name: Lab 7
-#TODO The pipeline should be triggered only on push to a "test" branch
+
 on:
   push:
+    branches:
+      - test
   pull_request:
+    branches:
+      - test
 
 jobs:
   test:
@@ -22,8 +26,15 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
-      # TODO: Run backend tests in the pipeline
+        env:
+          MY_SECRET_KEY: ${{ secrets.MY_SECRET_KEY }}
 
-      # TODO: Run the Jacoco report in the pipeline (Jacoco already exists)
+      - name: Run backend tests
+        run: ./gradlew test
+        env:
+          MY_SECRET_KEY: ${{ secrets.MY_SECRET_KEY }}
 
-      # TODO: Set GitHub secrets and read them in the pipeline (for the environmentTest)
+      - name: Generate JaCoCo coverage report
+        run: ./gradlew jacocoTestReport
+        env:
+          MY_SECRET_KEY: ${{ secrets.MY_SECRET_KEY }}
